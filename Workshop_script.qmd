@@ -57,8 +57,135 @@ library(showtext)
 
 # read in data ----
 penguins_raw <- read_csv(here("data", "raw", "messy_penguins.csv"))
-
 nesting_raw <- read_csv(here("data", "raw", "nesting.csv"))
 ```
+
+## data exploration
+
+```{r}
+# what columns are in the penguins data?
+colnames(penguins_raw)
+
+#how many penguin species?
+n_distinct(penguins_raw$Species)
+
+#what are they
+unique(penguins_raw$Species)
+
+#what island
+unique(penguins_raw$island)
+```
+
+##data cleaning
+```{r}
+#peek at the data
+head(penguins_raw)
+```
+
+```{r}
+#clean up column names
+penguins_clean <- penguins_raw |>
+  clean_names()
+
+#check columns fix
+colnames(penguins_clean)
+```
+
+```{r}
+#island column ----
+
+#fix inconsistance caps in the island col
+
+penguins_clean <- penguins_clean |>
+  mutate(island = str_to_title(island))
+
+#check
+unique(penguins_clean$island)
+```
+
+```{r}
+#bill length column ----
+
+range(penguins_clean$bill_length_mm, na.rm = TRUE)
+
+class(penguins_clean$bill_length_mm)
+
+#what values are not numeric
+penguins_clean|>
+  count(bill_length_mm)|>
+  filter(is.na(as.numeric(bill_length_mm)))
+
+penguins_clean<- penguins_clean|>
+  mutate(bill_length_mm= as.numeric(bill_length_mm))
+
+#check the range
+range(penguins_clean$bill_length_mm, na.rm = TRUE)
+
+penguins_clean<- penguins_clean|>
+  mutate(bill_length_mm = case_when(bill_length_mm == -999.0 ~ NA, 
+                                    .default = bill_length_mm))
+
+#check range
+range(penguins_clean$bill_length_mm, na.rm = TRUE)
+
+```
+
+```{r}
+# observation date column ----
+head(penguins_clean$observation_date)
+
+#fix datetime
+
+penguins_clean<- penguins_clean|>
+  mutate(date = parse_date_time(observation_date,
+                                order = c( "dmy","ymd", "mdy", "ymd HMS")))
+
+head(penguins_clean$date)
+
+# do not need time
+penguins_clean<- penguins_clean|>
+  separate(col= date,
+           into = c("date", "time"),
+           sep = " ")|>
+  mutate(date = as.Date(date))
+
+view(penguins_clean)
+
+#create some ne variables based on the date
+penguins_clean<- penguins_clean|>
+  mutate(year = year (date),
+         month = month(date, label = TRUE, abbr = FALSE),
+         day = day(date),
+         day_of_year = yday(date))
+
+
+```
+
+```{r}
+#check duplicates
+penguins_clean |>
+  get_dupes()
+```
+
+```{r}
+#remove duplicates
+#count rows before removing
+nrow(penguins_clean)
+
+#remove dupes
+penguins_clean<- penguins_clean|>
+  distinct()
+#recount rows
+nrow(penguins_clean)
+
+```
+
+```{r}
+#save clean penguin data ----
+write_csv(penguins_clean, here("data", "processed", "penguins.csv"))
+```
+
+
+
 
 
