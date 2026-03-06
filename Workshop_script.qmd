@@ -185,6 +185,83 @@ nrow(penguins_clean)
 write_csv(penguins_clean, here("data", "processed", "penguins.csv"))
 ```
 
+## Visualization
+
+```{r}
+#simple bar chart
+pen_bar<- ggplot(penguins_clean |>
+         mutate(species = fct_rev(fct_infreq(species)))) +
+  geom_bar(aes(x = species)) +
+  geom_text(aes(x = species, label = after_stat(count)),
+            stat = "count",
+            hjust = 1.5,
+            color = "white",
+            size = 5)+
+  labs(title = "Penguin counts at Palmer Station LTER",
+       subtitle = "2007 - 2009",
+       caption =  "Data: Gorman et al. 2014 via {palmerpenguins}") +
+  coord_flip()+
+  theme_minimal(base_size = 14)+
+  theme(
+    axis.title = element_blank(),
+    axis.text.x = element_blank(),
+    panel.grid = element_blank(),
+    plot.caption = element_text(face = "italic",
+                                color = "grey50",
+                                size = rel(0.7)),
+    plot.title.position = "plot",
+    plot.title = element_text(face = "bold"),
+    plot.margin = margin(20, 20, 20, 20)
+  )
+  
+  
+```
+
+```{r}
+# save pen bar
+# ggsave(here("figures", "pen_bar.png"),
+#        pen_bar, width = 6)
+```
+
+command + shift + c -> select text to # or un#
+
+```{r}
+# penguin size scatterplot
+Pen_Scat<-ggplot(data = penguins_clean,
+       aes(x = bill_length_mm,
+                 y = bill_depth_mm,
+                 color = species)) +
+  geom_point(aes(shape = species), 
+             size = 3,
+             alpha = 0.8) +
+  geomtextpath::geom_labelsmooth(aes(label = species),
+                                     method = "lm",
+                                     size = 5)+
+  #geom_smooth(method = "lm", se = FALSE) +
+  scale_color_manual(values = c("darkorange", "purple", "cyan4"))+
+  labs(title = "Penguin Bill Dimensions",
+       subtitle = "Bill length and depth for Adelie, Chinstrap, and Gentoo penguins at Palmer Station LTER",
+       x = "Bill Length (mm)",
+       y = "Bill Depth (mm)",
+       color = " Penguin species",
+       shape = "Penguin species") +
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.title.position = "plot",
+    plot.margin = margin(10, 10, 10, 10),
+    legend.position = "none"
+  )
+  
+  
+
+```
+
+```{r}
+#save ----
+ggsave(here("figures", "Pen_Scat.png"),
+       Pen_Scat, width = 12, height = 8)
+```
+
 
 
 
