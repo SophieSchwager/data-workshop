@@ -1,0 +1,64 @@
+---
+title: "Data Workshop"
+author: "sophie"
+format: html
+editor: visual
+editor_options: 
+  chunk_output_type: console
+---
+## Writing Markdown Text
+# Level 1 header
+## Level 2 header
+### Level 3 header
+#### Level 4 header
+
+
+**bold text**
+
+*Italic*
+
+I can 
+-make
+-a
+-List
+
+I can also link [super cool website]
+
+**To write code** #command option i
+```{r}
+2+2
+```
+
+```{r}
+#| code-fold: true
+# this code will onlu show up if you click on a dropdown to open it
+2+2
+```
+
+
+
+# Penguins Analysis
+## About
+Purpose of this script 
+something about the data
+
+## Setup
+
+```{r}
+#load libraries ----
+library(tidyverse)
+library(here)
+library(janitor)
+library(lubridate)
+library(gghighlight)
+library(sysfonts)
+library(showtext)
+
+
+# read in data ----
+penguins_raw <- read_csv(here("data", "raw", "messy_penguins.csv"))
+
+nesting_raw <- read_csv(here("data", "raw", "nesting.csv"))
+```
+
+
